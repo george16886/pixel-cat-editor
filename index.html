@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>像素小貓咪：貓咪代碼編輯器（測試版）</title>
+<!--
+  貓咪代碼編輯器（格式 D）：畫一張沒有五官的臉、放眼睛和嘴巴，產生貼進錶面設定的代碼。
+  編碼和 tools/catcode.py、錶面讀法和 source/CatCode.mc 要一起改；五官零件三邊要一樣。
+-->
+<style>
+  :root {
+    --bg: #15171c; --panel: #1f232b; --line: #343a45; --text: #e8e8ea; --muted: #9aa0ab;
+    --accent: #ffaa00; --bad: #ff6b6b; --ok: #7bd88f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", "Microsoft JhengHei", "PingFang TC", sans-serif; }
+  header { padding: 14px 20px; border-bottom: 1px solid var(--line); display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+  header h1 { font-size: 19px; margin: 0; }
+  header span { color: var(--muted); font-size: 13px; }
+  main { display: grid; grid-template-columns: 230px minmax(0, 1fr) 330px; gap: 16px; padding: 16px 20px; align-items: start; }
+  @media (max-width: 1080px) { main { grid-template-columns: 1fr; } }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: 14px; }
+  h2 { font-size: 13px; margin: 0 0 8px; color: var(--muted); font-weight: 600; letter-spacing: .03em; }
+  button, select, input[type=number] { font: inherit; color: var(--text); background: #2a2f39; border: 1px solid var(--line);
+         border-radius: 6px; padding: 5px 9px; }
+  button { cursor: pointer; }
+  button:hover { border-color: #56607a; }
+  button.on { background: #3b3220; border-color: var(--accent); color: #ffd27a; }
+  button:disabled { opacity: .4; cursor: default; }
+  .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+  .pal { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .sw { height: 32px; border-radius: 5px; border: 2px solid transparent; cursor: pointer; position: relative; }
+  .sw.sel { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
+  .sw.clear { background: repeating-conic-gradient(#333 0 25%, #222 0 50%) 0 0 / 10px 10px; }
+  .sw small { position: absolute; right: 3px; bottom: 0; font-size: 10px; color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000; }
+  input[type=color] { width: 44px; height: 30px; padding: 0; border: 1px solid var(--line); border-radius: 5px; background: none; }
+  input[type=number] { width: 58px; }
+  label { color: var(--muted); font-size: 13px; }
+  .stage { display: flex; justify-content: center; }
+  #ed { touch-action: none; cursor: crosshair; image-rendering: pixelated; max-width: 100%; border-radius: 4px; }
+  .faces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .face { text-align: center; font-size: 12px; color: var(--muted); cursor: pointer; border-radius: 6px; padding: 4px; border: 1px solid transparent; }
+  .face.sel { border-color: var(--accent); color: var(--text); }
+  .face canvas { width: 100%; image-rendering: pixelated; background: #000; border-radius: 4px; display: block; }
+  textarea { width: 100%; font: 12px/1.4 ui-monospace, Consolas, monospace; color: var(--text); background: #12141a;
+         border: 1px solid var(--line); border-radius: 6px; padding: 8px; resize: vertical; word-break: break-all; }
+  .msg { font-size: 13px; margin-top: 6px; min-height: 1.4em; }
+  .msg.bad { color: var(--bad); } .msg.ok { color: var(--ok); }
+  .help { color: var(--muted); font-size: 13px; }
+  .help ol { padding-left: 18px; margin: 4px 0; }
+  .help b { color: var(--text); font-weight: 600; }
+  kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🐱 貓咪代碼編輯器</h1>
+  <span>像素小貓咪錶面（測試版）・畫一張沒有五官的臉，表情由錶面貼上</span>
+</header>
+<main>
+  <div>
+    <section>
+      <h2>工具</h2>
+      <div class="tools">
+        <button data-tool="pen">✏️ 畫筆</button>
+        <button data-tool="erase">🧽 橡皮擦</button>
+        <button data-tool="fill">🪣 填滿</button>
+        <button data-tool="pick">💧 取色</button>
+        <button data-tool="eyes">👀 放眼睛</button>
+        <button data-tool="mouth">👄 放嘴巴</button>
+      </div>
+      <div class="row">
+        <button id="undo" title="Ctrl+Z">↶ 復原</button>
+        <button id="redo" title="Ctrl+Y">↷ 重做</button>
+      </div>
+    </section>
+    <section>
+      <h2>顏色 <span id="palCount"></span></h2>
+      <div class="pal" id="pal"></div>
+      <div class="row">
+        <input type="color" id="palColor" title="改目前的顏色">
+        <button id="palAdd">＋ 新增</button>
+        <button id="palDel">刪除</button>
+      </div>
+      <p class="help">最多 15 色。顏色會換成最接近的 4096 色之一；MIP 螢幕的錶再換成 64 色。</p>
+    </section>
+    <section>
+      <h2>五官</h2>
+      <div class="row"><label><input type="checkbox" id="hasEyes"> 有眼睛</label>
+        <label><input type="checkbox" id="mirror" checked> 左右對稱</label></div>
+      <div class="row"><label><input type="checkbox" id="hasMouth"> 有嘴巴</label>
+        <button id="mouthCenter">嘴巴置中</button></div>
+      <div class="row"><label>虹膜</label><input type="color" id="pE">
+        <label>眼眶</label><input type="color" id="pO"></div>
+      <div class="row"><label>嘴巴線條</label><input type="color" id="pm"></div>
+      <div class="row"><label><input type="checkbox" id="overlay" checked> 畫布上顯示五官</label></div>
+      <p class="help">不是動物的圖就把眼睛、嘴巴都取消，錶面就不會換表情。</p>
+    </section>
+    <section>
+      <h2>大小和範本</h2>
+      <div class="row"><label>寬</label><input type="number" id="w" min="6" max="22">
+        <label>高</label><input type="number" id="h" min="5" max="22"></div>
+      <div class="row">
+        <select id="tpl"><option value="">選範本…</option><option value="dotdot">點點</option>
+          <option value="miji">咪幾</option><option value="blank">空白</option></select>
+      </div>
+    </section>
+  </div>
+
+  <div>
+    <section class="stage"><canvas id="ed"></canvas></section>
+    <section class="help">
+      <h2>怎麼用</h2>
+      <ol>
+        <li>選範本或從空白開始，用畫筆畫一張<b>沒有眼睛和嘴巴</b>的臉（黑底會透出來的地方留空）。</li>
+        <li>用「放眼睛」點臉上眼睛的位置（開著左右對稱，另一隻會自動放好），再用「放嘴巴」點嘴巴的位置。虛線框裡的格子會被五官蓋過去。</li>
+        <li>右邊看六種表情沒問題，按「複製代碼」。</li>
+        <li>手機打開 <b>Garmin Connect</b> → 裝置 → 錶面 → <b>像素小貓咪 測試版</b> → 設定 → <b>貓咪代碼（測試）</b>，貼上後儲存。錶面最上面會顯示「CODE OK 字數」。</li>
+      </ol>
+      <p>快捷鍵：<kbd>Ctrl</kbd>+<kbd>Z</kbd> 復原、<kbd>Ctrl</kbd>+<kbd>Y</kbd> 重做；畫筆時按右鍵等於橡皮擦。畫的東西會自動存在這個瀏覽器裡。</p>
+    </section>
+  </div>
+
+  <div>
+    <section>
+      <h2>表情預覽（點一下換畫布上的表情）</h2>
+      <div class="faces" id="faces"></div>
+      <div class="row"><label>螢幕</label>
+        <select id="screen"><option value="amoled">AMOLED</option><option value="mip">MIP（64 色）</option><option value="mono">黑白</option></select></div>
+    </section>
+    <section>
+      <h2>代碼 <span id="codeLen"></span></h2>
+      <textarea id="code" rows="7" readonly></textarea>
+      <div class="row"><button id="copy">📋 複製代碼</button></div>
+      <div class="msg" id="codeMsg"></div>
+    </section>
+    <section>
+      <h2>讀入代碼</h2>
+      <textarea id="importBox" rows="4" placeholder="貼上代碼"></textarea>
+      <div class="row"><button id="importBtn">讀入</button></div>
+      <div class="msg" id="importMsg"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+'use strict';
+// ------------------------------------------------------------------ 格式 D（和 tools/catcode.py 一樣）
+const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+const VERSION = 3, MAXW = 22, NONE = 63, MAXLEN = 1000;
+const EYE = {
+  open:   ['OEEO', 'EWKE', 'EKKE', 'EKKE', '.OO.'],
+  happy:  ['....', '.KK.', 'K..K', '....', '....'],
+  greedy: ['OEEO', 'EEWK', 'EEKK', 'EEKK', '.OO.'],
+  closed: ['....', '....', 'K..K', '.KK.', '....'],
+  angry:  ['....', 'KK..', 'EKKK', 'EKKE', '.OO.'],
+};
+const MOUTH = {
+  w:      ['m.mm.m', '.m..m.', '......'],
+  open:   ['.KKKK.', '.KNNK.', '......'],
+  greedy: ['.KKKK.', '.KNNKB', '.....B'],
+  frown:  ['..mm..', '.m..m.', '......'],
+};
+const FACES = [['open', false, 'w', '一般'], ['angry', true, 'frown', '生氣'], ['happy', false, 'open', '摸頭'],
+               ['greedy', false, 'greedy', '貪吃'], ['closed', false, 'w', '放鬆・疲倦'], ['happy', false, 'w', '摸頭第 2 格']];
+const FIXED = { K: 0x000000, W: 0xFFFFFF, N: 0xF08498, B: 0x55FFFF };   // 黑、白、舌頭、口水（錶面固定的顏色）
+const TEMPLATES = {
+  dotdot: 'DWWIAA65qa67d4__6a6JDLPLISzFykVFQBeBSoCcoDUCapDVCYqDToEoCWoDoEWEqCFDFpDpEUCTFCFDFSoDUrCVqDRBvCvDBRDVwDQBpDTyDoB6DnkCisCjoDsGWABqHDpGoIpGDqHBoABDQoDuGoDQDRABqDYoDBsABpFUpFBxAuBj',
+  miji: 'DWWGAA-qVV9Vqq__ELOLIRr1WgVVQBeBSoCcBDUCapDVCBWBqDUEoCBUBoDoEWECvDpEWpDFDoGrDWtDVpDSuDbBRFYFRBABvDUrDoBWqGnnZsGa0GTvGoEvGBABqCwGqCBoABoGcoGRAB2GBtAyFyAuBr',
+};
+
+const rgb12 = v => ((v >> 8) * 0x11 << 16) | (((v >> 4) & 15) * 0x11 << 8) | ((v & 15) * 0x11);
+const color12 = rgb => [16, 8, 0].reduce((v, sh) => v * 16 + Math.floor((((rgb >> sh) & 255) + 8) / 17), 0);
+const hex = rgb => '#' + rgb.toString(16).padStart(6, '0');
+
+// s: { w, h, pal: [12 位元色], px: [0 透明 / 1~pal.length], eyes: [[lx,ly],[rx,ry]] | null, mouth: [x,y] | null, parts: {E,O,m} }
+function encode(s) {
+  const { w, h } = s;
+  const pal = [], idx = {};
+  for (const p of s.px) {
+    if (p && !(p in idx)) {
+      const c = s.pal[p - 1];
+      if (!pal.includes(c)) pal.push(c);
+      idx[p] = pal.indexOf(c) + 1;
+    }
+  }
+  const n = pal.length;
+  if (n < 1) throw new Error('還沒畫任何東西');
+  if (n > 15) throw new Error('用了 ' + n + ' 色，最多 15 色');
+  const px = s.px.map(p => p ? idx[p] : 0);
+  let end = px.length;
+  while (end > 0 && px[end - 1] === 0) end--;
+  const vals = [VERSION, w, h, n];
+  for (const c of pal) vals.push(c >> 6, c & 63);
+  const [[lx, ly], [rx, ry]] = s.eyes || [[NONE, 0], [0, 0]];
+  const [mx, my] = s.mouth || [NONE, 0];
+  vals.push(lx, ly, rx, ry, mx, my);
+  for (const k of 'EOm') vals.push(s.parts[k] >> 6, s.parts[k] & 63);
+  let i = 0;
+  while (i < end) {
+    let j = i;
+    while (j < end && px[j] === (j >= w ? px[j - w] : 0) && j - i < 25) j++;
+    const same = j - i;
+    j = i;
+    while (j < end && px[j] === px[i] && j - i < 25) j++;
+    const run = j - i;
+    if (same >= 2 && same >= run) { vals.push(same + 14); i += same; }
+    else if (run >= 2) { vals.push(run + 38, px[i]); i += run; }
+    else { vals.push(px[i]); i++; }
+  }
+  vals.push(vals.reduce((a, b) => a + b, 0) % 64);
+  return vals.map(v => ABC[v]).join('');
+}
+
+function decode(code) {
+  const vals = [];
+  for (const ch of code) {
+    if (/\s/.test(ch)) continue;
+    const v = ABC.indexOf(ch);
+    if (v < 0) throw new Error('有不認得的字元「' + ch + '」');
+    vals.push(v);
+  }
+  if (vals.length < 5 || vals[0] !== VERSION) throw new Error('太短，或不是這個版本（格式 D）的代碼');
+  const end = vals.length - 1;
+  if (vals.slice(0, end).reduce((a, b) => a + b, 0) % 64 !== vals[end]) throw new Error('檢查碼不對，可能沒有貼完整');
+  const [, w, h, n] = vals;
+  const head = 4 + 2 * n + 12;
+  if (!(w >= 1 && w <= MAXW && h >= 1 && h <= MAXW && n >= 1 && n <= 15) || head > end) throw new Error('寬、高或顏色數不對');
+  const pal = [];
+  for (let k = 0; k < n; k++) pal.push(vals[4 + 2 * k] * 64 + vals[5 + 2 * k]);
+  const p = vals.slice(4 + 2 * n, head);
+  const eyes = p[0] === NONE ? null : [[p[0], p[1]], [p[2], p[3]]];
+  const mouth = p[4] === NONE ? null : [p[4], p[5]];
+  if (eyes && eyes.some(([x, y]) => x > w - 4 || y > h - 5)) throw new Error('眼睛位置超出範圍');
+  if (mouth && (mouth[0] > w - 6 || mouth[1] > h - 3)) throw new Error('嘴巴位置超出範圍');
+  const parts = {};
+  [...'EOm'].forEach((k, i) => parts[k] = p[6 + 2 * i] * 64 + p[7 + 2 * i]);
+  const px = [];
+  let i = head;
+  while (i < end) {
+    const v = vals[i++];
+    if (v < 16) { if (v > n) throw new Error('顏色編號超過顏色數'); px.push(v); }
+    else if (v < 40) { for (let k = 0; k < v - 14; k++) { const q = px.length; px.push(q >= w ? px[q - w] : 0); } }
+    else {
+      if (i >= end || vals[i] > n) throw new Error('顏色編號超過顏色數');
+      for (let k = 0; k < v - 38; k++) px.push(vals[i]);
+      i++;
+    }
+  }
+  if (px.length > w * h) throw new Error('格數超過寬乘高');
+  while (px.length < w * h) px.push(0);
+  return { w, h, pal, px, eyes, mouth, parts };
+}
+
+// 某個表情：每格的 0xRRGGBB（-1 透明），和錶面 CatCode.face 一樣貼五官
+function compose(s, face) {
+  const img = s.px.map(p => p ? rgb12(s.pal[p - 1]) : -1);
+  const [ek, flip, mk] = FACES[face];
+  const col = Object.assign({}, FIXED);
+  for (const k of 'EOm') col[k] = rgb12(s.parts[k]);
+  const paste = (part, x, y, fl) => part.forEach((row, dy) => {
+    for (let dx = 0; dx < row.length; dx++) {
+      const ch = row[fl ? row.length - 1 - dx : dx];
+      if (ch !== '.') img[(y + dy) * s.w + x + dx] = col[ch];
+    }
+  });
+  if (s.eyes) s.eyes.forEach(([x, y], i) => paste(EYE[ek], x, y, flip && i === 1));
+  if (s.mouth) paste(MOUTH[mk], s.mouth[0], s.mouth[1], false);
+  return img;
+}
+
+// 錶上實際的顏色（Sprites.codeColor）
+function screenColor(c, mode) {
+  const r = c >> 16, g = (c >> 8) & 255, b = c & 255;
+  if (mode === 'mono') { const y = Math.floor(Math.floor((30 * r + 59 * g + 11 * b) / 100 + 42) / 85) * 0x55; return (y << 16) | (y << 8) | y; }
+  if (mode === 'mip') { const q = x => Math.floor((x + 42) / 85) * 0x55; return (q(r) << 16) | (q(g) << 8) | q(b); }
+  return c;
+}
+
+// ------------------------------------------------------------------ 編輯器狀態
+const $ = id => document.getElementById(id);
+const KEY = 'pixelcat-catcode-editor';
+let S = null;              // 目前的圖
+let cur = 1;               // 目前的顏色（0 透明）
+let tool = 'pen';
+let face = 0;              // 畫布上顯示的表情
+let undoStack = [], redoStack = [];
+let eyesOff = null, mouthOff = null;   // 取消勾選時記住位置
+
+const clone = s => JSON.parse(JSON.stringify(s));
+function blank(w = 22, h = 22) {
+  return { w, h, pal: [0x888, 0xFFF, 0xFAB], px: new Array(w * h).fill(0),
+           eyes: [[4, 11], [14, 11]], mouth: [8, 17], parts: { E: 0xAF5, O: 0x5A0, m: 0x555 } };
+}
+function snapshot() { undoStack.push(clone(S)); if (undoStack.length > 200) undoStack.shift(); redoStack = []; }
+function setState(s, keepHistory) { if (!keepHistory) snapshot(); S = s; if (cur > S.pal.length) cur = S.pal.length; refresh(); }
+
+// ------------------------------------------------------------------ 畫布
+const ed = $('ed'), ctx = ed.getContext('2d');
+let cell = 24;
+function drawEditor() {
+  const maxW = Math.min(ed.parentElement.clientWidth - 24, 640);
+  cell = Math.max(10, Math.floor(maxW / Math.max(S.w, S.h)));
+  ed.width = S.w * cell; ed.height = S.h * cell;
+  const img = $('overlay').checked ? compose(S, face) : S.px.map(p => p ? rgb12(S.pal[p - 1]) : -1);
+  for (let y = 0; y < S.h; y++) for (let x = 0; x < S.w; x++) {
+    const v = img[y * S.w + x];
+    if (v < 0) ctx.fillStyle = (x + y) % 2 ? '#0b0b0b' : '#161616';
+    else ctx.fillStyle = hex(screenColor(v, $('screen').value));
+    ctx.fillRect(x * cell, y * cell, cell, cell);
+  }
+  ctx.strokeStyle = 'rgba(255,255,255,0.07)'; ctx.lineWidth = 1;
+  for (let x = 1; x < S.w; x++) { ctx.beginPath(); ctx.moveTo(x * cell + .5, 0); ctx.lineTo(x * cell + .5, ed.height); ctx.stroke(); }
+  for (let y = 1; y < S.h; y++) { ctx.beginPath(); ctx.moveTo(0, y * cell + .5); ctx.lineTo(ed.width, y * cell + .5); ctx.stroke(); }
+  ctx.setLineDash([5, 4]); ctx.lineWidth = 2;
+  const box = (x, y, w, h, c) => { ctx.strokeStyle = c; ctx.strokeRect(x * cell + 1, y * cell + 1, w * cell - 2, h * cell - 2); };
+  if (S.eyes) S.eyes.forEach(([x, y]) => box(x, y, 4, 5, '#ffaa00'));
+  if (S.mouth) box(S.mouth[0], S.mouth[1], 6, 3, '#ff6bd0');
+  ctx.setLineDash([]);
+}
+
+function cellAt(e) {
+  const r = ed.getBoundingClientRect();
+  return [Math.floor((e.clientX - r.left) / r.width * S.w), Math.floor((e.clientY - r.top) / r.height * S.h)];
+}
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+function placeEyes(x, y) {
+  const left = x < S.w / 2;
+  const ex = clamp(x - 1 - (left ? 0 : 1), 0, S.w - 4), ey = clamp(y - 2, 0, S.h - 5);
+  const eyes = S.eyes ? clone(S.eyes) : [[0, 0], [0, 0]];
+  if ($('mirror').checked) {
+    const lx = left ? ex : S.w - 4 - ex;
+    eyes[0] = [lx, ey]; eyes[1] = [S.w - 4 - lx, ey];
+  } else eyes[left ? 0 : 1] = [ex, ey];
+  S.eyes = eyes;
+}
+function placeMouth(x, y) { S.mouth = [clamp(x - 2, 0, S.w - 6), clamp(y - 1, 0, S.h - 3)]; }
+function flood(x, y, to) {
+  const from = S.px[y * S.w + x];
+  if (from === to) return;
+  const st = [[x, y]];
+  while (st.length) {
+    const [a, b] = st.pop();
+    if (a < 0 || b < 0 || a >= S.w || b >= S.h || S.px[b * S.w + a] !== from) continue;
+    S.px[b * S.w + a] = to;
+    st.push([a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]);
+  }
+}
+
+let drawing = false, erasing = false;
+function apply(e) {
+  const [x, y] = cellAt(e);
+  if (x < 0 || y < 0 || x >= S.w || y >= S.h) return;
+  const t = erasing ? 'erase' : tool;
+  if (t === 'pen') S.px[y * S.w + x] = cur;
+  else if (t === 'erase') S.px[y * S.w + x] = 0;
+  else if (t === 'eyes') { $('hasEyes').checked = true; placeEyes(x, y); }
+  else if (t === 'mouth') { $('hasMouth').checked = true; placeMouth(x, y); }
+  refresh();
+}
+ed.addEventListener('contextmenu', e => e.preventDefault());
+ed.addEventListener('pointerdown', e => {
+  const [x, y] = cellAt(e);
+  if (tool === 'pick') {
+    const p = S.px[y * S.w + x];
+    cur = p; setTool('pen'); refresh(); return;
+  }
+  snapshot();
+  if (tool === 'fill') { flood(x, y, e.button === 2 ? 0 : cur); refresh(); return; }
+  drawing = true; erasing = e.button === 2 && tool === 'pen';
+  ed.setPointerCapture(e.pointerId);
+  apply(e);
+});
+ed.addEventListener('pointermove', e => { if (drawing) apply(e); });
+const stop = () => { drawing = false; erasing = false; };
+ed.addEventListener('pointerup', stop);
+ed.addEventListener('pointercancel', stop);
+
+// ------------------------------------------------------------------ 面板
+function setTool(t) {
+  tool = t;
+  document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
+}
+document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => setTool(b.dataset.tool));
+
+function drawPalette() {
+  const el = $('pal'); el.innerHTML = '';
+  const used = new Set(S.px);
+  const mk = (i, label) => {
+    const d = document.createElement('div');
+    d.className = 'sw' + (i === cur ? ' sel' : '') + (i === 0 ? ' clear' : '');
+    if (i) d.style.background = hex(screenColor(rgb12(S.pal[i - 1]), $('screen').value));
+    d.title = i ? hex(rgb12(S.pal[i - 1])) + (used.has(i) ? '' : '（沒用到）') : '透明';
+    d.innerHTML = '<small>' + label + '</small>';
+    d.onclick = () => { cur = i; if (tool !== 'fill') setTool('pen'); refresh(); };
+    el.appendChild(d);
+  };
+  mk(0, '');
+  S.pal.forEach((c, k) => mk(k + 1, used.has(k + 1) ? '' : '·'));
+  $('palCount').textContent = S.pal.length + ' / 15';
+  $('palAdd').disabled = S.pal.length >= 15;
+  $('palDel').disabled = cur === 0 || S.pal.length <= 1;
+  $('palColor').disabled = cur === 0;
+  if (cur) $('palColor').value = hex(rgb12(S.pal[cur - 1]));
+}
+$('palColor').oninput = e => { snapshot(); S.pal[cur - 1] = color12(parseInt(e.target.value.slice(1), 16)); refresh(); };
+$('palAdd').onclick = () => { snapshot(); S.pal.push(cur ? S.pal[cur - 1] : 0x888); cur = S.pal.length; refresh(); };
+$('palDel').onclick = () => {
+  if (!cur) return;
+  snapshot();
+  S.px = S.px.map(p => p === cur ? 0 : (p > cur ? p - 1 : p));
+  S.pal.splice(cur - 1, 1); cur = Math.min(cur, S.pal.length); refresh();
+};
+
+for (const k of 'EOm') $('p' + k).oninput = e => { snapshot(); S.parts[k] = color12(parseInt(e.target.value.slice(1), 16)); refresh(); };
+$('hasEyes').onchange = e => {
+  snapshot();
+  if (e.target.checked) S.eyes = eyesOff || [[Math.max(0, Math.floor(S.w / 2) - 7), Math.floor(S.h / 2)], [Math.min(S.w - 4, Math.floor(S.w / 2) + 3), Math.floor(S.h / 2)]];
+  else { eyesOff = S.eyes; S.eyes = null; }
+  if (S.eyes) S.eyes = S.eyes.map(([x, y]) => [clamp(x, 0, S.w - 4), clamp(y, 0, S.h - 5)]);
+  refresh();
+};
+$('hasMouth').onchange = e => {
+  snapshot();
+  if (e.target.checked) S.mouth = mouthOff || [Math.floor((S.w - 6) / 2), Math.min(S.h - 3, Math.floor(S.h * 3 / 4))];
+  else { mouthOff = S.mouth; S.mouth = null; }
+  if (S.mouth) S.mouth = [clamp(S.mouth[0], 0, S.w - 6), clamp(S.mouth[1], 0, S.h - 3)];
+  refresh();
+};
+$('mouthCenter').onclick = () => { if (!S.mouth) return; snapshot(); S.mouth[0] = Math.floor((S.w - 6) / 2); refresh(); };
+$('overlay').onchange = refresh;
+$('screen').onchange = refresh;
+
+function resize() {
+  const w = clamp(parseInt($('w').value) || S.w, 6, MAXW), h = clamp(parseInt($('h').value) || S.h, 5, MAXW);
+  if (w === S.w && h === S.h) return;
+  snapshot();
+  const px = new Array(w * h).fill(0);
+  const ox = Math.floor((w - S.w) / 2), oy = h - S.h;           // 水平置中、對齊下緣（貓站在地上）
+  for (let y = 0; y < S.h; y++) for (let x = 0; x < S.w; x++) {
+    const nx = x + ox, ny = y + oy;
+    if (nx >= 0 && ny >= 0 && nx < w && ny < h) px[ny * w + nx] = S.px[y * S.w + x];
+  }
+  if (S.eyes) S.eyes = S.eyes.map(([x, y]) => [clamp(x + ox, 0, w - 4), clamp(y + oy, 0, h - 5)]);
+  if (S.mouth) S.mouth = [clamp(S.mouth[0] + ox, 0, w - 6), clamp(S.mouth[1] + oy, 0, h - 3)];
+  S.w = w; S.h = h; S.px = px;
+  refresh();
+}
+$('w').onchange = resize; $('h').onchange = resize;
+$('tpl').onchange = e => {
+  const v = e.target.value; e.target.value = '';
+  if (!v) return;
+  if (!confirm('換成範本會蓋掉目前的圖（可以按復原找回來），要繼續嗎？')) return;
+  setState(v === 'blank' ? blank() : decode(TEMPLATES[v]));
+  cur = 1; refresh();
+};
+
+$('undo').onclick = () => { if (undoStack.length) { redoStack.push(clone(S)); S = undoStack.pop(); refresh(); } };
+$('redo').onclick = () => { if (redoStack.length) { undoStack.push(clone(S)); S = redoStack.pop(); refresh(); } };
+document.addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.target.tagName === 'TEXTAREA') return;
+  const k = e.key.toLowerCase();
+  if (k === 'z' && !e.shiftKey) { e.preventDefault(); $('undo').click(); }
+  else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); $('redo').click(); }
+});
+
+// 表情預覽
+const faceCanvases = FACES.map((f, i) => {
+  const d = document.createElement('div');
+  d.className = 'face';
+  const c = document.createElement('canvas');
+  d.appendChild(c); d.appendChild(document.createTextNode(f[3]));
+  d.onclick = () => { face = i; refresh(); };
+  $('faces').appendChild(d);
+  return c;
+});
+function drawFaces() {
+  const k = 6, mode = $('screen').value;
+  faceCanvases.forEach((c, i) => {
+    c.width = (MAXW + 2) * k; c.height = (MAXW + 2) * k;
+    const g = c.getContext('2d');
+    g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
+    const img = compose(S, i);
+    const ox = Math.floor((MAXW + 2 - S.w) / 2) * k, oy = (MAXW + 1 - S.h) * k;
+    for (let y = 0; y < S.h; y++) for (let x = 0; x < S.w; x++) {
+      const v = img[y * S.w + x];
+      if (v < 0) continue;
+      g.fillStyle = hex(screenColor(v, mode));
+      g.fillRect(ox + x * k, oy + y * k, k, k);
+    }
+    c.parentElement.classList.toggle('sel', i === face);
+  });
+}
+
+// 代碼
+function drawCode() {
+  let code = '', msg = '', bad = false;
+  try {
+    code = encode(S);
+    if (code.length > MAXLEN) { msg = '超過 ' + MAXLEN + ' 字，錶面不會讀'; bad = true; }
+    else msg = '可以貼進錶面設定';
+  } catch (err) { msg = err.message; bad = true; }
+  $('code').value = code;
+  $('codeLen').textContent = code ? code.length + ' 字' : '';
+  $('codeMsg').textContent = msg;
+  $('codeMsg').className = 'msg ' + (bad ? 'bad' : 'ok');
+  $('copy').disabled = bad;
+}
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('code').value); }
+  catch { $('code').select(); document.execCommand('copy'); }
+  $('codeMsg').textContent = '已複製 ' + $('code').value.length + ' 字';
+};
+$('importBtn').onclick = () => {
+  try {
+    setState(decode($('importBox').value));
+    cur = 1; refresh();
+    $('importMsg').textContent = '讀入了 ' + S.w + 'x' + S.h + '、' + S.pal.length + ' 色';
+    $('importMsg').className = 'msg ok';
+  } catch (err) { $('importMsg').textContent = err.message; $('importMsg').className = 'msg bad'; }
+};
+
+function refresh() {
+  $('w').value = S.w; $('h').value = S.h;
+  $('hasEyes').checked = !!S.eyes; $('hasMouth').checked = !!S.mouth;
+  for (const k of 'EOm') $('p' + k).value = hex(rgb12(S.parts[k]));
+  $('undo').disabled = !undoStack.length; $('redo').disabled = !redoStack.length;
+  drawPalette(); drawEditor(); drawFaces(); drawCode();
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {}
+}
+window.addEventListener('resize', drawEditor);
+
+// 開始：上次存的，沒有就用點點
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch {}
+if (!S || !S.px || S.px.length !== S.w * S.h) S = decode(TEMPLATES.dotdot);
+setTool('pen');
+refresh();
+</script>
+</body>
+</html>
