@@ -57,55 +57,56 @@
 </head>
 <body>
 <header>
-  <h1>🐱 貓咪代碼編輯器</h1>
-  <span>像素小貓咪錶面（測試版）・畫一張沒有五官的臉，表情由錶面貼上</span>
+  <h1 data-i18n="title">🐱 貓咪代碼編輯器</h1>
+  <span data-i18n="sub">像素小貓咪錶面（測試版）・畫一張沒有五官的臉，表情由錶面貼上</span>
+  <button id="lang" style="margin-left:auto">English</button>
 </header>
 <main>
   <div>
     <section>
-      <h2>工具</h2>
+      <h2 data-i18n="tools">工具</h2>
       <div class="tools">
-        <button data-tool="pen">✏️ 畫筆</button>
-        <button data-tool="erase">🧽 橡皮擦</button>
-        <button data-tool="fill">🪣 填滿</button>
-        <button data-tool="pick">💧 取色</button>
-        <button data-tool="eyes">👀 放眼睛</button>
-        <button data-tool="mouth">👄 放嘴巴</button>
+        <button data-tool="pen" data-i18n="pen">✏️ 畫筆</button>
+        <button data-tool="erase" data-i18n="erase">🧽 橡皮擦</button>
+        <button data-tool="fill" data-i18n="fill">🪣 填滿</button>
+        <button data-tool="pick" data-i18n="pick">💧 取色</button>
+        <button data-tool="eyes" data-i18n="eyes">👀 放眼睛</button>
+        <button data-tool="mouth" data-i18n="mouth">👄 放嘴巴</button>
       </div>
       <div class="row">
-        <button id="undo" title="Ctrl+Z">↶ 復原</button>
-        <button id="redo" title="Ctrl+Y">↷ 重做</button>
+        <button id="undo" title="Ctrl+Z" data-i18n="undo">↶ 復原</button>
+        <button id="redo" title="Ctrl+Y" data-i18n="redo">↷ 重做</button>
       </div>
     </section>
     <section>
-      <h2>顏色 <span id="palCount"></span></h2>
+      <h2><span data-i18n="colors">顏色</span> <span id="palCount"></span></h2>
       <div class="pal" id="pal"></div>
       <div class="row">
-        <input type="color" id="palColor" title="改目前的顏色">
-        <button id="palAdd">＋ 新增</button>
-        <button id="palDel">刪除</button>
+        <input type="color" id="palColor" title="改目前的顏色" data-i18n-title="palColor">
+        <button id="palAdd" data-i18n="palAdd">＋ 新增</button>
+        <button id="palDel" data-i18n="palDel">刪除</button>
       </div>
-      <p class="help">最多 15 色。顏色會換成最接近的 4096 色之一；MIP 螢幕的錶再換成 64 色。</p>
+      <p class="help" data-i18n="palHelp">最多 15 色。顏色會換成最接近的 4096 色之一；MIP 螢幕的錶再換成 64 色。</p>
     </section>
     <section>
-      <h2>五官</h2>
-      <div class="row"><label><input type="checkbox" id="hasEyes"> 有眼睛</label>
-        <label><input type="checkbox" id="mirror" checked> 左右對稱</label></div>
-      <div class="row"><label><input type="checkbox" id="hasMouth"> 有嘴巴</label>
-        <button id="mouthCenter">嘴巴置中</button></div>
-      <div class="row"><label>虹膜</label><input type="color" id="pE">
-        <label>眼眶</label><input type="color" id="pO"></div>
-      <div class="row"><label>嘴巴線條</label><input type="color" id="pm"></div>
-      <div class="row"><label><input type="checkbox" id="overlay" checked> 畫布上顯示五官</label></div>
-      <p class="help">不是動物的圖就把眼睛、嘴巴都取消，錶面就不會換表情。</p>
+      <h2 data-i18n="parts">五官</h2>
+      <div class="row"><label><input type="checkbox" id="hasEyes"> <span data-i18n="hasEyes">有眼睛</span></label>
+        <label><input type="checkbox" id="mirror" checked> <span data-i18n="mirror">左右對稱</span></label></div>
+      <div class="row"><label><input type="checkbox" id="hasMouth"> <span data-i18n="hasMouth">有嘴巴</span></label>
+        <button id="mouthCenter" data-i18n="mouthCenter">嘴巴置中</button></div>
+      <div class="row"><label data-i18n="iris">虹膜</label><input type="color" id="pE">
+        <label data-i18n="rim">眼眶</label><input type="color" id="pO"></div>
+      <div class="row"><label data-i18n="mline">嘴巴線條</label><input type="color" id="pm"></div>
+      <div class="row"><label><input type="checkbox" id="overlay" checked> <span data-i18n="overlay">畫布上顯示五官</span></label></div>
+      <p class="help" data-i18n="partsHelp">不是動物的圖就把眼睛、嘴巴都取消，錶面就不會換表情。</p>
     </section>
     <section>
-      <h2>大小和範本</h2>
-      <div class="row"><label>寬</label><input type="number" id="w" min="6" max="22">
-        <label>高</label><input type="number" id="h" min="5" max="22"></div>
+      <h2 data-i18n="sizeTpl">大小和範本</h2>
+      <div class="row"><label data-i18n="w">寬</label><input type="number" id="w" min="6" max="22">
+        <label data-i18n="h">高</label><input type="number" id="h" min="5" max="22"></div>
       <div class="row">
-        <select id="tpl"><option value="">選範本…</option><option value="dotdot">點點</option>
-          <option value="miji">咪幾</option><option value="blank">空白</option></select>
+        <select id="tpl"><option value="" data-i18n="tpl">選範本…</option><option value="dotdot" data-i18n="dotdot">點點</option>
+          <option value="miji" data-i18n="miji">咪幾</option><option value="blank" data-i18n="blank">空白</option></select>
       </div>
     </section>
   </div>
@@ -113,34 +114,34 @@
   <div>
     <section class="stage"><canvas id="ed"></canvas></section>
     <section class="help">
-      <h2>怎麼用</h2>
-      <ol>
+      <h2 data-i18n="how">怎麼用</h2>
+      <ol data-i18n="steps">
         <li>選範本或從空白開始，用畫筆畫一張<b>沒有眼睛和嘴巴</b>的臉（黑底會透出來的地方留空）。</li>
         <li>用「放眼睛」點臉上眼睛的位置（開著左右對稱，另一隻會自動放好），再用「放嘴巴」點嘴巴的位置。虛線框裡的格子會被五官蓋過去。</li>
         <li>右邊看六種表情沒問題，按「複製代碼」。</li>
         <li>手機打開 <b>Garmin Connect</b> → 裝置 → 錶面 → <b>像素小貓咪 測試版</b> → 設定 → <b>貓咪代碼（測試）</b>，貼上後儲存。錶面最上面會顯示「CODE OK 字數」。</li>
       </ol>
-      <p>快捷鍵：<kbd>Ctrl</kbd>+<kbd>Z</kbd> 復原、<kbd>Ctrl</kbd>+<kbd>Y</kbd> 重做；畫筆時按右鍵等於橡皮擦。畫的東西會自動存在這個瀏覽器裡。</p>
+      <p data-i18n="keys">快捷鍵：<kbd>Ctrl</kbd>+<kbd>Z</kbd> 復原、<kbd>Ctrl</kbd>+<kbd>Y</kbd> 重做；畫筆時按右鍵等於橡皮擦。畫的東西會自動存在這個瀏覽器裡。</p>
     </section>
   </div>
 
   <div>
     <section>
-      <h2>表情預覽（點一下換畫布上的表情）</h2>
+      <h2 data-i18n="preview">表情預覽（點一下換畫布上的表情）</h2>
       <div class="faces" id="faces"></div>
-      <div class="row"><label>螢幕</label>
-        <select id="screen"><option value="amoled">AMOLED</option><option value="mip">MIP（64 色）</option><option value="mono">黑白</option></select></div>
+      <div class="row"><label data-i18n="screen">螢幕</label>
+        <select id="screen"><option value="amoled">AMOLED</option><option value="mip" data-i18n="mip">MIP（64 色）</option><option value="mono" data-i18n="mono">黑白</option></select></div>
     </section>
     <section>
-      <h2>代碼 <span id="codeLen"></span></h2>
+      <h2><span data-i18n="code">代碼</span> <span id="codeLen"></span></h2>
       <textarea id="code" rows="7" readonly></textarea>
-      <div class="row"><button id="copy">📋 複製代碼</button></div>
+      <div class="row"><button id="copy" data-i18n="copy">📋 複製代碼</button></div>
       <div class="msg" id="codeMsg"></div>
     </section>
     <section>
-      <h2>讀入代碼</h2>
-      <textarea id="importBox" rows="4" placeholder="貼上代碼"></textarea>
-      <div class="row"><button id="importBtn">讀入</button></div>
+      <h2 data-i18n="import">讀入代碼</h2>
+      <textarea id="importBox" rows="4" placeholder="貼上代碼" data-i18n-ph="importPh"></textarea>
+      <div class="row"><button id="importBtn" data-i18n="importBtn">讀入</button></div>
       <div class="msg" id="importMsg"></div>
     </section>
   </div>
@@ -148,6 +149,64 @@
 
 <script>
 'use strict';
+// ------------------------------------------------------------------ 介面文字（繁體中文、English）
+const L = {
+  zh: {
+    pageTitle: '像素小貓咪：貓咪代碼編輯器（測試版）',
+    title: '🐱 貓咪代碼編輯器', sub: '像素小貓咪錶面（測試版）・畫一張沒有五官的臉，表情由錶面貼上',
+    tools: '工具', pen: '✏️ 畫筆', erase: '🧽 橡皮擦', fill: '🪣 填滿', pick: '💧 取色', eyes: '👀 放眼睛', mouth: '👄 放嘴巴',
+    undo: '↶ 復原', redo: '↷ 重做', colors: '顏色', palColor: '改目前的顏色', palAdd: '＋ 新增', palDel: '刪除',
+    palHelp: '最多 15 色。顏色會換成最接近的 4096 色之一；MIP 螢幕的錶再換成 64 色。',
+    parts: '五官', hasEyes: '有眼睛', mirror: '左右對稱', hasMouth: '有嘴巴', mouthCenter: '嘴巴置中',
+    iris: '虹膜', rim: '眼眶', mline: '嘴巴線條', overlay: '畫布上顯示五官',
+    partsHelp: '不是動物的圖就把眼睛、嘴巴都取消，錶面就不會換表情。',
+    sizeTpl: '大小和範本', w: '寬', h: '高', tpl: '選範本…', dotdot: '點點', miji: '咪幾', blank: '空白',
+    how: '怎麼用',
+    steps: '<li>選範本或從空白開始，用畫筆畫一張<b>沒有眼睛和嘴巴</b>的臉（黑底會透出來的地方留空）。</li>'
+      + '<li>用「放眼睛」點臉上眼睛的位置（開著左右對稱，另一隻會自動放好），再用「放嘴巴」點嘴巴的位置。虛線框裡的格子會被五官蓋過去。</li>'
+      + '<li>右邊看六種表情沒問題，按「複製代碼」。</li>'
+      + '<li>手機打開 <b>Garmin Connect</b> → 裝置 → 錶面 → <b>像素小貓咪 測試版</b> → 設定 → <b>貓咪代碼（測試）</b>，貼上後儲存。錶面最上面會顯示「CODE OK 字數」。</li>',
+    keys: '快捷鍵：<kbd>Ctrl</kbd>+<kbd>Z</kbd> 復原、<kbd>Ctrl</kbd>+<kbd>Y</kbd> 重做；畫筆時按右鍵等於橡皮擦。畫的東西會自動存在這個瀏覽器裡。',
+    preview: '表情預覽（點一下換畫布上的表情）', screen: '螢幕', mip: 'MIP（64 色）', mono: '黑白',
+    face0: '一般', face1: '生氣', face2: '摸頭', face3: '貪吃', face4: '放鬆・疲倦', face5: '摸頭第 2 格',
+    code: '代碼', copy: '📋 複製代碼', import: '讀入代碼', importPh: '貼上代碼', importBtn: '讀入',
+    chars: '{0} 字', copied: '已複製 {0} 字', ready: '可以貼進錶面設定', tooLong: '超過 {0} 字，錶面不會讀',
+    loaded: '讀入了 {0}x{1}、{2} 色', unused: '（沒用到）', clear: '透明',
+    confirmTpl: '換成範本會蓋掉目前的圖（可以按復原找回來），要繼續嗎？',
+    eEmpty: '還沒畫任何東西', eColors: '用了 {0} 色，最多 15 色', eChar: '有不認得的字元「{0}」',
+    eVersion: '太短，或不是這個版本（格式 D）的代碼', eSum: '檢查碼不對，可能沒有貼完整', eSize: '寬、高或顏色數不對',
+    eEyes: '眼睛位置超出範圍', eMouth: '嘴巴位置超出範圍', eCells: '格數超過寬乘高', eColorIdx: '顏色編號超過顏色數',
+  },
+  en: {
+    pageTitle: 'Pixel Cat: Cat Code Editor (beta)',
+    title: '🐱 Cat Code Editor', sub: 'Pixel Cat watch face (beta) · draw a face without eyes or mouth; the watch face adds the expressions',
+    tools: 'Tools', pen: '✏️ Pen', erase: '🧽 Eraser', fill: '🪣 Fill', pick: '💧 Picker', eyes: '👀 Eyes', mouth: '👄 Mouth',
+    undo: '↶ Undo', redo: '↷ Redo', colors: 'Colors', palColor: 'Change the selected color', palAdd: '＋ Add', palDel: 'Delete',
+    palHelp: 'Up to 15 colors. Each color snaps to the nearest of 4,096; watches with MIP screens then use the nearest of 64.',
+    parts: 'Eyes and mouth', hasEyes: 'Eyes', mirror: 'Mirror', hasMouth: 'Mouth', mouthCenter: 'Center mouth',
+    iris: 'Iris', rim: 'Eye rim', mline: 'Mouth line', overlay: 'Show eyes and mouth on the canvas',
+    partsHelp: 'If your picture isn’t an animal, turn off both eyes and mouth, and the face stays the same for every expression.',
+    sizeTpl: 'Size and templates', w: 'W', h: 'H', tpl: 'Template…', dotdot: 'Dotdot', miji: 'Miji', blank: 'Blank',
+    how: 'How to use',
+    steps: '<li>Pick a template or start blank, then draw a face <b>without eyes or mouth</b>. Leave cells empty where the black background should show.</li>'
+      + '<li>With “Eyes”, click where the eyes go (with Mirror on, the other eye is placed for you). Then with “Mouth”, click where the mouth goes. The eyes and mouth cover the cells inside the dashed boxes.</li>'
+      + '<li>Check the six expressions on the right, then press “Copy code”.</li>'
+      + '<li>On your phone, open <b>Garmin Connect</b> → Devices → Watch Faces → <b>Pixel Cat Beta</b> → Settings → <b>Cat code (test)</b>, paste the code and save. The top of the watch face shows “CODE OK” and the length.</li>',
+    keys: 'Shortcuts: <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo, <kbd>Ctrl</kbd>+<kbd>Y</kbd> redo; right-click with the pen to erase. Your drawing is saved in this browser automatically.',
+    preview: 'Expressions (click one to show it on the canvas)', screen: 'Screen', mip: 'MIP (64 colors)', mono: 'Black and white',
+    face0: 'Normal', face1: 'Angry', face2: 'Petted', face3: 'Greedy', face4: 'Relaxed · tired', face5: 'Petted, frame 2',
+    code: 'Code', copy: '📋 Copy code', import: 'Load a code', importPh: 'Paste a code', importBtn: 'Load',
+    chars: '{0} chars', copied: 'Copied {0} chars', ready: 'Ready to paste into the watch face settings', tooLong: 'Over {0} chars; the watch face won’t read it',
+    loaded: 'Loaded {0}x{1}, {2} colors', unused: ' (unused)', clear: 'Transparent',
+    confirmTpl: 'The template replaces your drawing (Undo brings it back). Continue?',
+    eEmpty: 'Nothing drawn yet', eColors: 'Uses {0} colors; the limit is 15', eChar: 'Unknown character “{0}”',
+    eVersion: 'Too short, or not a code of this version (format D)', eSum: 'Checksum doesn’t match; the code may be incomplete', eSize: 'Width, height or number of colors is wrong',
+    eEyes: 'Eye position is out of range', eMouth: 'Mouth position is out of range', eCells: 'More cells than width × height', eColorIdx: 'Color number is higher than the number of colors',
+  },
+};
+let lang = 'zh';
+function t(key, ...a) { return (L[lang][key] ?? L.zh[key]).replace(/\{(\d)\}/g, (m, i) => a[i]); }
+
 // ------------------------------------------------------------------ 格式 D（和 tools/catcode.py 一樣）
 const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 const VERSION = 3, MAXW = 22, NONE = 63, MAXLEN = 1000;
@@ -164,8 +223,9 @@ const MOUTH = {
   greedy: ['.KKKK.', '.KNNKB', '.....B'],
   frown:  ['..mm..', '.m..m.', '......'],
 };
-const FACES = [['open', false, 'w', '一般'], ['angry', true, 'frown', '生氣'], ['happy', false, 'open', '摸頭'],
-               ['greedy', false, 'greedy', '貪吃'], ['closed', false, 'w', '放鬆・疲倦'], ['happy', false, 'w', '摸頭第 2 格']];
+// 表情（和 MijiKit 的 FACE_* 同順序）：眼睛、右眼要不要翻、嘴巴；名稱在介面文字的 face0~face5
+const FACES = [['open', false, 'w'], ['angry', true, 'frown'], ['happy', false, 'open'],
+               ['greedy', false, 'greedy'], ['closed', false, 'w'], ['happy', false, 'w']];
 const FIXED = { K: 0x000000, W: 0xFFFFFF, N: 0xF08498, B: 0x55FFFF };   // 黑、白、舌頭、口水（錶面固定的顏色）
 const TEMPLATES = {
   dotdot: 'DWWIAA65qa67d4__6a6JDLPLISzFykVFQBeBSoCcoDUCapDVCYqDToEoCWoDoEWEqCFDFpDpEUCTFCFDFSoDUrCVqDRBvCvDBRDVwDQBpDTyDoB6DnkCisCjoDsGWABqHDpGoIpGDqHBoABDQoDuGoDQDRABqDYoDBsABpFUpFBxAuBj',
@@ -188,8 +248,8 @@ function encode(s) {
     }
   }
   const n = pal.length;
-  if (n < 1) throw new Error('還沒畫任何東西');
-  if (n > 15) throw new Error('用了 ' + n + ' 色，最多 15 色');
+  if (n < 1) throw new Error(t('eEmpty'));
+  if (n > 15) throw new Error(t('eColors', n));
   const px = s.px.map(p => p ? idx[p] : 0);
   let end = px.length;
   while (end > 0 && px[end - 1] === 0) end--;
@@ -220,37 +280,37 @@ function decode(code) {
   for (const ch of code) {
     if (/\s/.test(ch)) continue;
     const v = ABC.indexOf(ch);
-    if (v < 0) throw new Error('有不認得的字元「' + ch + '」');
+    if (v < 0) throw new Error(t('eChar', ch));
     vals.push(v);
   }
-  if (vals.length < 5 || vals[0] !== VERSION) throw new Error('太短，或不是這個版本（格式 D）的代碼');
+  if (vals.length < 5 || vals[0] !== VERSION) throw new Error(t('eVersion'));
   const end = vals.length - 1;
-  if (vals.slice(0, end).reduce((a, b) => a + b, 0) % 64 !== vals[end]) throw new Error('檢查碼不對，可能沒有貼完整');
+  if (vals.slice(0, end).reduce((a, b) => a + b, 0) % 64 !== vals[end]) throw new Error(t('eSum'));
   const [, w, h, n] = vals;
   const head = 4 + 2 * n + 12;
-  if (!(w >= 1 && w <= MAXW && h >= 1 && h <= MAXW && n >= 1 && n <= 15) || head > end) throw new Error('寬、高或顏色數不對');
+  if (!(w >= 1 && w <= MAXW && h >= 1 && h <= MAXW && n >= 1 && n <= 15) || head > end) throw new Error(t('eSize'));
   const pal = [];
   for (let k = 0; k < n; k++) pal.push(vals[4 + 2 * k] * 64 + vals[5 + 2 * k]);
   const p = vals.slice(4 + 2 * n, head);
   const eyes = p[0] === NONE ? null : [[p[0], p[1]], [p[2], p[3]]];
   const mouth = p[4] === NONE ? null : [p[4], p[5]];
-  if (eyes && eyes.some(([x, y]) => x > w - 4 || y > h - 5)) throw new Error('眼睛位置超出範圍');
-  if (mouth && (mouth[0] > w - 6 || mouth[1] > h - 3)) throw new Error('嘴巴位置超出範圍');
+  if (eyes && eyes.some(([x, y]) => x > w - 4 || y > h - 5)) throw new Error(t('eEyes'));
+  if (mouth && (mouth[0] > w - 6 || mouth[1] > h - 3)) throw new Error(t('eMouth'));
   const parts = {};
   [...'EOm'].forEach((k, i) => parts[k] = p[6 + 2 * i] * 64 + p[7 + 2 * i]);
   const px = [];
   let i = head;
   while (i < end) {
     const v = vals[i++];
-    if (v < 16) { if (v > n) throw new Error('顏色編號超過顏色數'); px.push(v); }
+    if (v < 16) { if (v > n) throw new Error(t('eColorIdx')); px.push(v); }
     else if (v < 40) { for (let k = 0; k < v - 14; k++) { const q = px.length; px.push(q >= w ? px[q - w] : 0); } }
     else {
-      if (i >= end || vals[i] > n) throw new Error('顏色編號超過顏色數');
+      if (i >= end || vals[i] > n) throw new Error(t('eColorIdx'));
       for (let k = 0; k < v - 38; k++) px.push(vals[i]);
       i++;
     }
   }
-  if (px.length > w * h) throw new Error('格數超過寬乘高');
+  if (px.length > w * h) throw new Error(t('eCells'));
   while (px.length < w * h) px.push(0);
   return { w, h, pal, px, eyes, mouth, parts };
 }
@@ -393,7 +453,7 @@ function drawPalette() {
     const d = document.createElement('div');
     d.className = 'sw' + (i === cur ? ' sel' : '') + (i === 0 ? ' clear' : '');
     if (i) d.style.background = hex(screenColor(rgb12(S.pal[i - 1]), $('screen').value));
-    d.title = i ? hex(rgb12(S.pal[i - 1])) + (used.has(i) ? '' : '（沒用到）') : '透明';
+    d.title = i ? hex(rgb12(S.pal[i - 1])) + (used.has(i) ? '' : t('unused')) : t('clear');
     d.innerHTML = '<small>' + label + '</small>';
     d.onclick = () => { cur = i; if (tool !== 'fill') setTool('pen'); refresh(); };
     el.appendChild(d);
@@ -453,7 +513,7 @@ $('w').onchange = resize; $('h').onchange = resize;
 $('tpl').onchange = e => {
   const v = e.target.value; e.target.value = '';
   if (!v) return;
-  if (!confirm('換成範本會蓋掉目前的圖（可以按復原找回來），要繼續嗎？')) return;
+  if (!confirm(t('confirmTpl'))) return;
   setState(v === 'blank' ? blank() : decode(TEMPLATES[v]));
   cur = 1; refresh();
 };
@@ -472,7 +532,9 @@ const faceCanvases = FACES.map((f, i) => {
   const d = document.createElement('div');
   d.className = 'face';
   const c = document.createElement('canvas');
-  d.appendChild(c); d.appendChild(document.createTextNode(f[3]));
+  const lab = document.createElement('span');
+  lab.dataset.i18n = 'face' + i;
+  d.appendChild(c); d.appendChild(lab);
   d.onclick = () => { face = i; refresh(); };
   $('faces').appendChild(d);
   return c;
@@ -500,11 +562,11 @@ function drawCode() {
   let code = '', msg = '', bad = false;
   try {
     code = encode(S);
-    if (code.length > MAXLEN) { msg = '超過 ' + MAXLEN + ' 字，錶面不會讀'; bad = true; }
-    else msg = '可以貼進錶面設定';
+    if (code.length > MAXLEN) { msg = t('tooLong', MAXLEN); bad = true; }
+    else msg = t('ready');
   } catch (err) { msg = err.message; bad = true; }
   $('code').value = code;
-  $('codeLen').textContent = code ? code.length + ' 字' : '';
+  $('codeLen').textContent = code ? t('chars', code.length) : '';
   $('codeMsg').textContent = msg;
   $('codeMsg').className = 'msg ' + (bad ? 'bad' : 'ok');
   $('copy').disabled = bad;
@@ -512,13 +574,13 @@ function drawCode() {
 $('copy').onclick = async () => {
   try { await navigator.clipboard.writeText($('code').value); }
   catch { $('code').select(); document.execCommand('copy'); }
-  $('codeMsg').textContent = '已複製 ' + $('code').value.length + ' 字';
+  $('codeMsg').textContent = t('copied', $('code').value.length);
 };
 $('importBtn').onclick = () => {
   try {
     setState(decode($('importBox').value));
     cur = 1; refresh();
-    $('importMsg').textContent = '讀入了 ' + S.w + 'x' + S.h + '、' + S.pal.length + ' 色';
+    $('importMsg').textContent = t('loaded', S.w, S.h, S.pal.length);
     $('importMsg').className = 'msg ok';
   } catch (err) { $('importMsg').textContent = err.message; $('importMsg').className = 'msg bad'; }
 };
@@ -532,6 +594,24 @@ function refresh() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {}
 }
 window.addEventListener('resize', drawEditor);
+
+function applyLang() {
+  document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
+  document.title = t('pageTitle');
+  document.querySelectorAll('[data-i18n]').forEach(e => e.innerHTML = t(e.dataset.i18n));
+  document.querySelectorAll('[data-i18n-title]').forEach(e => e.title = t(e.dataset.i18nTitle));
+  document.querySelectorAll('[data-i18n-ph]').forEach(e => e.placeholder = t(e.dataset.i18nPh));
+  $('lang').textContent = lang === 'zh' ? 'English' : '中文';
+  $('importMsg').textContent = '';
+}
+$('lang').onclick = () => {
+  lang = lang === 'zh' ? 'en' : 'zh';
+  try { localStorage.setItem(KEY + '-lang', lang); } catch {}
+  applyLang(); refresh();
+};
+try { lang = localStorage.getItem(KEY + '-lang') || ''; } catch {}
+if (!L[lang]) lang = /^zh/i.test(navigator.language || '') ? 'zh' : 'en';   // 第一次：照瀏覽器語言
+applyLang();
 
 // 開始：上次存的，沒有就用點點
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch {}
