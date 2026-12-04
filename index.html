@@ -20,6 +20,7 @@
   header { padding: 14px 20px; border-bottom: 1px solid var(--line); display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
   header h1 { font-size: 19px; margin: 0; }
   header span { color: var(--muted); font-size: 13px; }
+  header a { color: var(--accent); font-size: 13px; }
   main { display: grid; grid-template-columns: 230px minmax(0, 1fr) 330px; gap: 16px; padding: 16px 20px; align-items: start; }
   @media (max-width: 1080px) { main { grid-template-columns: 1fr; } }
   section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: 14px; }
@@ -60,6 +61,7 @@
 <header>
   <h1 data-i18n="title">🐱 貓咪代碼編輯器</h1>
   <span data-i18n="sub">像素小貓咪錶面・畫一張沒有五官的臉，表情由錶面貼上</span>
+  <span data-i18n="store"><a href="https://apps.garmin.com/zh-TW/apps/193f315d-d8de-4dd1-afde-d00ee53e351b" target="_blank" rel="noopener">在 Garmin 商店安裝像素小貓咪 ↗</a></span>
   <button id="lang" style="margin-left:auto">English</button>
 </header>
 <main>
@@ -155,6 +157,7 @@ const L = {
   zh: {
     pageTitle: '像素小貓咪：貓咪代碼編輯器',
     title: '🐱 貓咪代碼編輯器', sub: '像素小貓咪錶面・畫一張沒有五官的臉，表情由錶面貼上',
+    store: '<a href="https://apps.garmin.com/zh-TW/apps/193f315d-d8de-4dd1-afde-d00ee53e351b" target="_blank" rel="noopener">在 Garmin 商店安裝像素小貓咪 ↗</a>',
     tools: '工具', pen: '✏️ 畫筆', erase: '🧽 橡皮擦', fill: '🪣 填滿', pick: '💧 取色', eyes: '👀 放眼睛', mouth: '👄 放嘴巴',
     undo: '↶ 復原', redo: '↷ 重做', colors: '顏色', palColor: '改目前的顏色', palAdd: '＋ 新增', palDel: '刪除',
     palHelp: '最多 15 色。顏色會換成最接近的 4096 色之一；MIP 螢幕的錶再換成 64 色。',
@@ -181,6 +184,7 @@ const L = {
   en: {
     pageTitle: 'Pixel Cat: Cat Code Editor',
     title: '🐱 Cat Code Editor', sub: 'Pixel Cat watch face · draw a face without eyes or mouth; the watch face adds the expressions',
+    store: '<a href="https://apps.garmin.com/en-US/apps/193f315d-d8de-4dd1-afde-d00ee53e351b" target="_blank" rel="noopener">Get Pixel Cat on the Garmin store ↗</a>',
     tools: 'Tools', pen: '✏️ Pen', erase: '🧽 Eraser', fill: '🪣 Fill', pick: '💧 Picker', eyes: '👀 Eyes', mouth: '👄 Mouth',
     undo: '↶ Undo', redo: '↷ Redo', colors: 'Colors', palColor: 'Change the selected color', palAdd: '＋ Add', palDel: 'Delete',
     palHelp: 'Up to 15 colors. Each color snaps to the nearest of 4,096; watches with MIP screens then use the nearest of 64.',
